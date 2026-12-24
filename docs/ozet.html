@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>CanSat 2027 – ESP-NOW Haberleşme ve Yer İstasyonu: Çalışma Özeti</title>
+<style>
+  @page { size: A4; }
+  html, body { background: #ffffff; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.3pt; line-height: 1.48; color: #1d2433; margin: 0; }
+  h1, h2, h3 { color: #0d1b2e; line-height: 1.2; }
+  h2 { font-size: 17pt; margin: 0 0 4mm; padding-bottom: 2mm; border-bottom: 2px solid #ff6a13; }
+  h2 .no { color: #ff6a13; margin-right: 6px; }
+  h3 { font-size: 12pt; margin: 5mm 0 2mm; }
+  p { margin: 0 0 2.5mm; }
+  .page { page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  code, .mono { font-family: Consolas, "Cascadia Mono", monospace; font-size: 9pt; }
+  code { background: #eef1f6; padding: 0 3px; border-radius: 3px; }
+  pre { font-family: Consolas, monospace; font-size: 8.6pt; background: #0d1b2e; color: #e6edf6; padding: 3mm 4mm; border-radius: 4px; margin: 2mm 0 3mm; white-space: pre-wrap; line-height: 1.4; }
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9.3pt; page-break-inside: avoid; }
+  th { background: #0d1b2e; color: #fff; text-align: left; padding: 5px 7px; font-weight: 600; }
+  td { padding: 4px 7px; border-bottom: 1px solid #dde3ec; vertical-align: top; }
+  tr:nth-child(even) td { background: #f6f8fb; }
+  .note { border-left: 4px solid #2f7de1; background: #eef5ff; padding: 3mm 4mm; margin: 3mm 0; page-break-inside: avoid; }
+  .warn { border-left: 4px solid #e67e22; background: #fff5ec; padding: 3mm 4mm; margin: 3mm 0; page-break-inside: avoid; }
+  .ok   { border-left: 4px solid #1f9d6b; background: #ecf8f2; padding: 3mm 4mm; margin: 3mm 0; page-break-inside: avoid; }
+  .grid2 { display: flex; gap: 5mm; }
+  .grid2 > div { flex: 1; }
+  .card { border: 1px solid #dde3ec; border-radius: 6px; padding: 3mm 4mm; background: #f9fbfd; page-break-inside: avoid; }
+  .card h4 { margin: 0 0 1.5mm; font-size: 10.5pt; color: #0d1b2e; }
+  ul { margin: 1mm 0 3mm; padding-left: 5mm; }
+  li { margin-bottom: 1mm; }
+  img.shot { width: 100%; border: 1px solid #cfd6e0; border-radius: 4px; margin: 2mm 0 1mm; }
+  .cap { font-size: 8.5pt; color: #5b6575; margin-bottom: 3mm; }
+  .tag { display: inline-block; font-size: 8pt; font-weight: 700; padding: 1px 6px; border-radius: 9px; color: #fff; }
+  .t-green { background: #1f9d6b; } .t-orange { background: #e67e22; } .t-blue { background: #2f7de1; } .t-grey { background: #7f8c8d; }
+
+  /* Kapak */
+  .cover { height: 263mm; background: #0d1b2e; color: #fff; border-radius: 8px; padding: 24mm 18mm; position: relative; }
+  .cover .badge { display: inline-block; border: 1px solid #ff6a13; color: #ff9a5c; border-radius: 14px; padding: 2px 12px; font-size: 9pt; letter-spacing: 1px; }
+  .cover h1 { color: #fff; font-size: 30pt; margin: 14mm 0 3mm; }
+  .cover h1 span { color: #ff6a13; }
+  .cover .sub { font-size: 13pt; color: #c7d3e3; max-width: 150mm; }
+  .cover .boxes { display: flex; gap: 4mm; margin-top: 16mm; }
+  .cover .box { flex: 1; background: #1a2b44; border: 1px solid #2e4566; border-radius: 6px; padding: 4mm; }
+  .cover .box b { display: block; font-size: 15pt; color: #ff6a13; }
+  .cover .box span { font-size: 9pt; color: #c7d3e3; }
+  .cover .foot { position: absolute; bottom: 18mm; left: 18mm; right: 18mm; font-size: 9pt; color: #8fa3bf; border-top: 1px solid #2e4566; padding-top: 4mm; }
+
+  /* Diyagram kutulari */
+  .flow { display: flex; align-items: stretch; gap: 0; margin: 3mm 0 4mm; page-break-inside: avoid; }
+  .flow .node { flex: 1; border: 2px solid #0d1b2e; border-radius: 6px; padding: 3mm; background: #fff; font-size: 9pt; }
+  .flow .node h4 { margin: 0 0 1mm; font-size: 10pt; }
+  .flow .node.o { border-color: #ff6a13; } .flow .node.b { border-color: #2f7de1; } .flow .node.g { border-color: #1f9d6b; }
+  .flow .arrow { width: 22mm; display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 8pt; color: #5b6575; text-align: center; }
+  .flow.tight .arrow { width: 9mm; }
+  .flow .arrow .line { font-size: 16pt; color: #0d1b2e; line-height: 1; }
+  .toc td { border: none; padding: 2px 4px; }
+  .toc td:first-child { color: #ff6a13; font-weight: 700; width: 9mm; }
+</style>
+</head>
+<body>
+
+<!-- ============================ KAPAK ============================ -->
+<div class="page">
+  <div class="cover">
+    <span class="badge">CANSAT 2027 · ÇALIŞMA ÖZETİ</span>
+    <h1>ESP-NOW Haberleşme<br>ve <span>Yer İstasyonu</span></h1>
+    <p class="sub">İki ESP32-WROOM-32U arasında ESP-NOW ile telemetri ve komut haberleşmesi, BMP388 / MPU-6050 / GY-271
+    sensörleri, Python yer istasyonu ve ApigTech arayüzü uyumluluğu: ne yazıldı, nasıl ve neden böyle yapıldı.</p>
+    <div class="boxes">
+      <div class="box"><b>3</b><span>firmware programı (uydu, yer istasyonu ×2) + MAC bulucu</span></div>
+      <div class="box"><b>2</b><span>yer istasyonu arayüzü: kendi GCS'imiz ve ApigTech</span></div>
+      <div class="box"><b>X1–X6</b><span>yarışma haberleşme kurallarının hepsi kodda karşılandı</span></div>
+      <div class="box"><b>0</b><span>derleme uyarısı; tüm ortamlar temiz derleniyor</span></div>
+    </div>
+    <div class="foot">Proje klasörü: <span class="mono">CamSat/CanSat-EspNow</span> · Ayrıntılı öğretici: <span class="mono">REHBER.md</span> · Aralık 2026<br>
+    Durum: kod derleniyor ve donanımsız testlerden geçti; <b>gerçek kartlarla henüz denenmedi.</b></div>
+  </div>
+</div>
+
+<!-- ============================ ICINDEKILER + GENEL BAKIS ============================ -->
+<div class="page">
+  <h2><span class="no">01</span>Genel bakış</h2>
+  <p>Görevim yer istasyonunun ESP-NOW ile ilgili kısımlarını yapmak ve bu sırada ESP-NOW'u öğrenmekti. Çalışma üç aşamada ilerledi:</p>
+  <div class="grid2">
+    <div class="card"><h4>1 · ESP-NOW firmware</h4>Uydu: sensörleri okur, 4 Hz telemetri gönderir, komut alır. Yer istasyonu: ESP-NOW ile USB seri arasında köprü. Eski CamSat1 kodu yerine sıfırdan yazıldı.</div>
+    <div class="card"><h4>2 · Python yer istasyonu</h4>Canlı grafikler, cihaz durumları, komut butonları, 1 Hz SIMP simülasyonu, yarışmanın istediği CSV dosyaları ve donanımsız demo modu.</div>
+    <div class="card"><h4>3 · ApigTech uyumu</h4>Takımın TÜRKSAT formatlı arayüzünün bizim ESP32'lerle çalışması için yer istasyonu firmware'ine ikinci bir çıkış biçimi.</div>
+  </div>
+
+  <h3>Sistem nasıl bağlanıyor?</h3>
+  <div class="flow">
+    <div class="node o"><h4>Uydu (PocketQube)</h4>ESP32-WROOM-32U<br>BMP388 · MPU-6050 · GY-271<br>4 Hz telemetri</div>
+    <div class="arrow"><span class="line">⇄</span>ESP-NOW<br>kanal 6<br>unicast</div>
+    <div class="node b"><h4>Yer istasyonu ESP32</h4>Köprü: paketleri filtreler, komutları yollar, kaybı ölçer</div>
+    <div class="arrow"><span class="line">⇄</span>USB seri<br>115200 baud<br>satır satır</div>
+    <div class="node g"><h4>Bilgisayar</h4>Bizim GCS (<span class="mono">gcs/main.py</span>)<br><i>veya</i><br>ApigTech arayüzü</div>
+  </div>
+
+  <h3>Bu belgede</h3>
+  <table class="toc">
+    <tr><td>02</td><td>Yarışma kuralları ve koddaki karşılıkları</td></tr>
+    <tr><td>03</td><td>Proje yapısı: hangi dosya ne yapıyor</td></tr>
+    <tr><td>04</td><td>ESP-NOW nasıl kuruldu ve paket protokolü</td></tr>
+    <tr><td>05</td><td>Uydu kodu ve sensörler</td></tr>
+    <tr><td>06</td><td>Yer istasyonu köprüsü: filtreler, komut onayı, paket kaybı</td></tr>
+    <tr><td>07</td><td>Eski koddan (CamSat1) neler düzeltildi</td></tr>
+    <tr><td>08</td><td>Python yer istasyonu (GCS)</td></tr>
+    <tr><td>09</td><td>ApigTech arayüzüyle çalışma</td></tr>
+    <tr><td>10</td><td>Nasıl test edildi, ne doğrulanmadı</td></tr>
+    <tr><td>11</td><td>Kullanım adımları</td></tr>
+    <tr><td>12</td><td>Bilinen sınırlar ve sonraki adımlar</td></tr>
+  </table>
+
+  <div class="note"><b>Kaynaklar:</b> CanSat Mission Guide 2027 (haberleşme kuralları X1–X6, telemetri ve komut bölümleri),
+  takımın CanSat-2027 Yol Haritası v2 (mimari, ESP-NOW'un "en büyük teknik risk" olması, menzil test merdiveni),
+  ApigTech-Uydu-Yazilim deposundaki <span class="mono">uydu_aras</span> arayüzünün kaynak kodu.</div>
+</div>
+
+<!-- ============================ KURALLAR ============================ -->
+<div class="page">
+  <h2><span class="no">02</span>Yarışma kuralları ve koddaki karşılıkları</h2>
+  <p>Kılavuzun <i>Communications Requirements</i> bölümü altı kural koyuyor. Kod her birini somut bir yerde karşılıyor:</p>
+  <table>
+    <tr><th style="width:12%">Kural</th><th style="width:40%">Kılavuz ne diyor</th><th>Koddaki karşılığı</th></tr>
+    <tr><td><b>X1</b></td><td>ESP-NOW protokolü kullanılacak</td><td>Tüm haberleşme ESP-NOW (<code>espnow_link.cpp</code>)</td></tr>
+    <tr><td><b>X2</b></td><td>Takıma bir kanal atanacak, sahaya gelmeden ayarlanacak</td><td>Tek yerde: <code>config.h → WIFI_CHANNEL</code>; iki taraf da <code>esp_wifi_set_channel</code> ile aynı kanala kilitleniyor</td></tr>
+    <tr><td><b>X3</b></td><td>Konteyner ve PocketQube peer olarak yer istasyonunun MAC'ini kullanacak</td><td>Uydu yalnızca <code>GROUND_STATION_MAC</code>'i peer ekliyor ve oraya unicast gönderiyor</td></tr>
+    <tr><td><b>X4</b></td><td>Yer istasyonu sadece kendi takımının telemetrisini alacak</td><td>Yer istasyonunda üç filtre: gönderen MAC listede mi, boyut doğru mu, başlıktaki sihirli sayı / sürüm / takım no tutuyor mu</td></tr>
+    <tr><td><b>X5</b></td><td>Yer istasyonu sadece kendi uydusuna komut verecek</td><td>Komutlar sadece listedeki MAC'lere unicast. Uydu da yalnızca bizim istasyonun MAC'inden gelen, bizim takım numaralı komutları kabul ediyor</td></tr>
+    <tr><td><b>X6</b></td><td>Hiçbir radyo broadcast adresini kullanmayacak</td><td><code>espnowAddPeer</code> FF:FF:FF:FF:FF:FF adresini reddediyor; kodda hiç broadcast gönderimi yok</td></tr>
+  </table>
+
+  <h3>Telemetri ve komutla ilgili diğer kurallar</h3>
+  <table>
+    <tr><th style="width:42%">Kural</th><th>Nasıl karşılandı</th></tr>
+    <tr><td>Telemetri 4 Hz</td><td>Uydu 250 ms'de bir gönderiyor; <code>delay</code> yerine zaman damgasıyla (kayma yok)</td></tr>
+    <tr><td>Kayıt CSV olacak: <code>Flight_&lt;TAKIM&gt;P.csv</code> / <code>C.csv</code></td><td>Python GCS, kılavuzdaki resmi sütun sırasıyla iki dosyayı üretiyor</td></tr>
+    <tr><td><code>CMD_ECHO</code> alanında virgül olmayacak</td><td>Uydu yankıdan virgül ve boşlukları atıyor (<code>SIM ENABLE → SIMENABLE</code>)</td></tr>
+    <tr><td>Simülasyon için iki adım: <code>SIM ENABLE</code> sonra <code>SIM ACTIVATE</code></td><td>Uydu ACTIVATE'ı ancak ENABLE'dan sonra kabul ediyor; iki yazım da (SIM / SIMULATION) tanınıyor</td></tr>
+    <tr><td>Yer istasyonu basınç dosyasını 1 Hz'de <code>SIMP</code> olarak yollayacak</td><td>Python GCS'te "Basınç dosyası" + "SIMP başlat"</td></tr>
+    <tr><td>Arayüz yazısı en az 14 pt, güneşte okunur</td><td>Python GCS açık tema, 14 pt</td></tr>
+  </table>
+</div>
+
+<!-- ============================ PROJE YAPISI ============================ -->
+<div class="page">
+  <h2><span class="no">03</span>Proje yapısı</h2>
+  <p>Tek bir PlatformIO projesi içinde birden çok program var. VS Code'daki PlatformIO çubuğundan ortamı seçip yüklüyorsun.
+  Ortak kod bir kez yazıldı, her program sadece kendi klasörünü ve ortak klasörü derliyor (<code>build_src_filter</code>).</p>
+<pre>CanSat-EspNow/
+├── platformio.ini            ortamlar: satellite, ground_station, ground_station_apig, mac_finder
+├── include/
+│   ├── config.h              takım no, kanal, MAC adresleri, I2C pinleri, manyetometre ofsetleri
+│   ├── protocol.h            havada giden paketlerin yapısı (iki tarafın ortak "sözleşmesi")
+│   └── espnow_link.h         ortak ESP-NOW fonksiyonlarının listesi
+├── src/
+│   ├── common/espnow_link.cpp   Wi-Fi/kanal/ESP-NOW kurulumu, peer ekleme, başlık doğrulama
+│   ├── satellite/
+│   │   ├── main.cpp             uydu: 4 Hz telemetri, komut işleme, CAL, simülasyon modu
+│   │   └── sensors.cpp/.h       BMP388, MPU-6050, GY-271 sürücüleri, I2C taraması
+│   ├── ground/
+│   │   ├── main.cpp             yer istasyonu çekirdeği: filtre, komut, kayıp ölçümü
+│   │   ├── output.h             "olay oldu" fonksiyonları (çıkış biçiminden bağımsız)
+│   │   ├── output_native.cpp    bizim GCS'in satır biçimi
+│   │   └── output_apig.cpp      ApigTech arayüzünün satır biçimi
+│   └── tools/mac_finder.cpp     kartın MAC adresini yazdırır
+├── gcs/                      Python yer istasyonu
+│   ├── main.py  link.py  telemetry.py  config.py  requirements.txt
+│   └── kayitlar/             her oturumun otomatik kayıtları
+├── README.md                 hızlı başlangıç
+├── REHBER.md                 adım adım öğretici (15 bölüm)
+└── docs/                     bu özet</pre>
+
+  <h3>PlatformIO ortamları</h3>
+  <table>
+    <tr><th style="width:28%">Ortam</th><th style="width:30%">Derlenen klasörler</th><th>Ne için</th></tr>
+    <tr><td><code>satellite</code></td><td>common + satellite</td><td>Uydu kartı. Adafruit BMP3XX kütüphanesini kullanıyor</td></tr>
+    <tr><td><code>ground_station</code></td><td>common + ground (native çıkış)</td><td>Yer istasyonu kartı, bizim Python GCS'imizle</td></tr>
+    <tr><td><code>ground_station_apig</code></td><td>common + ground (apig çıkış)</td><td>Yer istasyonu kartı, ApigTech arayüzüyle</td></tr>
+    <tr><td><code>mac_finder</code></td><td>tools</td><td>Her karta bir kez yükleyip MAC adresini öğrenmek için</td></tr>
+  </table>
+  <div class="note"><b>Neden tek proje?</b> Uydu ve yer istasyonu aynı <code>protocol.h</code> dosyasını kullanmak zorunda.
+  Ayrı projelerde iki kopya olurdu ve biri değişip diğeri unutulunca kartlar aynı byte'ları farklı okurdu.
+  Tek dosya = tek doğru.</div>
+</div>
+
+<!-- ============================ ESP-NOW + PROTOKOL ============================ -->
+<div class="page">
+  <h2><span class="no">04</span>ESP-NOW kurulumu ve paket protokolü</h2>
+  <p>ESP-NOW, ESP32'nin Wi-Fi radyosunu kullanır ama ağ kurmaz: router yok, bağlantı kurma yok. Paket, alıcının
+  MAC adresi yazılıp doğrudan gönderilir (kartpostal gibi). Tek pakette en fazla 250 byte taşınır. Her iki kart da
+  <code>espnowBegin()</code> içinde aynı beş adımı yapıyor:</p>
+<pre>WiFi.mode(WIFI_STA); WiFi.disconnect();    // 1) radyoyu aç, ağa bağlanma
+esp_wifi_set_ps(WIFI_PS_NONE);              //    güç tasarrufu kapalı (paket kaçmasın)
+esp_wifi_set_channel(WIFI_CHANNEL, ...);    // 2) kanalı sabitle (iki taraf aynı)
+esp_now_init();                             // 3) ESP-NOW'u başlat
+esp_now_add_peer(&amp;peer);                    // 4) karşı tarafı ekle (broadcast reddedilir)
+esp_now_register_recv_cb(...); / send_cb    // 5) "geldi" / "gönderildi" fonksiyonları</pre>
+
+  <h3>Callback → kuyruk → loop</h3>
+  <p>ESP-NOW'un callback fonksiyonları Wi-Fi görevinin içinde çalışır. Orada uzun iş yapılırsa (seri porta yazma, I2C, flash)
+  radyo bekler ve paket kaybolur. Bu yüzden callback sadece <b>kontrol eder, kopyalar ve FreeRTOS kuyruğuna atar</b>; asıl işi
+  <code>loop()</code> yapar. Aynı desen Python GCS'te de var (okuyucu thread → kuyruk → arayüz zamanlayıcısı).</p>
+
+  <h3>Paket yapısı (<code>protocol.h</code>)</h3>
+  <p>Veri metin yerine <b>binary struct</b> olarak gidiyor: daha küçük (86 byte; aynı veri metin olarak ~170 byte), ayrıştırma
+  gerektirmiyor, sayılar kayıpsız. <code>__attribute__((packed))</code> derleyicinin alanlar arasına boşluk koymasını engelliyor,
+  <code>static_assert</code> paket 250 byte'ı aşarsa kodun hiç derlenmemesini sağlıyor.</p>
+  <div class="grid2">
+    <div>
+      <table>
+        <tr><th colspan="2">PacketHeader (6 byte, her pakette)</th></tr>
+        <tr><td><code>magic</code></td><td>0xCA: "bizim paketimiz"</td></tr>
+        <tr><td><code>version</code></td><td>paket yapısı sürümü; iki kart farklıysa reddedilir</td></tr>
+        <tr><td><code>type</code></td><td>telemetri / komut</td></tr>
+        <tr><td><code>source</code></td><td>'P', 'C' veya 'G'</td></tr>
+        <tr><td><code>team_id</code></td><td>takım no (X4 filtresi)</td></tr>
+      </table>
+      <table>
+        <tr><th colspan="2">CommandPacket (40 byte)</th></tr>
+        <tr><td><code>seq</code></td><td>sıra no; tekrar gönderimde aynı kalır</td></tr>
+        <tr><td><code>text[32]</code></td><td>"CAL", "SIM ENABLE", "SIMP 101325"…</td></tr>
+      </table>
+    </div>
+    <div>
+      <table>
+        <tr><th colspan="2">TelemetryPacket (86 byte)</th></tr>
+        <tr><td><code>packet_count</code></td><td>her gönderimde +1 (kayıp ölçümü)</td></tr>
+        <tr><td><code>mission_time_ms</code></td><td>açılıştan beri süre</td></tr>
+        <tr><td><code>command_count</code></td><td>işlenen komut sayısı</td></tr>
+        <tr><td><code>last_cmd_seq</code></td><td>son işlenen komutun no'su (uygulama onayı)</td></tr>
+        <tr><td><code>mode, state, mech_state</code></td><td>F/S, uçuş durumu, mekanizma bitleri</td></tr>
+        <tr><td><code>sensor_ok</code></td><td>sağlık bitleri (7 = hepsi iyi)</td></tr>
+        <tr><td><code>altitude, pressure, temp</code></td><td>BMP388</td></tr>
+        <tr><td><code>gyro[3], accel[3] / mag[3]</code></td><td>MPU-6050 / GY-271</td></tr>
+        <tr><td><code>cmd_echo[16]</code></td><td>son komutun metni, virgülsüz</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="warn"><b>Kural:</b> <code>protocol.h</code>'de bir alan değişirse <code>PROTOCOL_VERSION</code> artırılır ve <b>iki kart da</b> yeniden yüklenir.
+  Sürüm farklıysa yer istasyonu paketi reddeder ve sorun saçma sayılar yerine "yabancı paket" sayacında hemen görünür.</div>
+</div>
+
+<!-- ============================ UYDU + SENSORLER ============================ -->
+<div class="page">
+  <h2><span class="no">05</span>Uydu kodu ve sensörler</h2>
+  <h3>Uydunun bir döngüsü</h3>
+  <div class="flow">
+    <div class="node"><h4>1. Komut var mı?</h4>Kuyruktan al. Aynı <code>seq</code> daha önce işlendiyse atla. CAL / SIM / SIMP uygula, sayacı artır, yankıyı yaz.</div>
+    <div class="arrow"><span class="line">→</span></div>
+    <div class="node"><h4>2. Zamanı geldi mi?</h4>250 ms dolduysa sensörleri oku. Kopan sensörü 2 sn'de bir yeniden kurmayı dene.</div>
+    <div class="arrow"><span class="line">→</span></div>
+    <div class="node"><h4>3. Paketi doldur, gönder</h4>Simülasyon modundaysa basınç yerine SIMP değeri. Unicast olarak yer istasyonuna. Saniyede bir özet satırı.</div>
+  </div>
+  <ul>
+    <li><b>CAL:</b> o anki basıncı "0 m" kabul eder. İrtifa: <code>h = 44330 × (1 − (P / P0)^0,1903)</code>.</li>
+    <li><b>Simülasyon:</b> <code>SIM ENABLE</code> → <code>SIM ACTIVATE</code> → <code>SIMP &lt;Pa&gt;</code>. Telemetrideki mod <code>S</code> olur, basınç ve irtifa SIMP değerinden hesaplanır.</li>
+    <li><b>Sağlam döngü:</b> <code>delay()</code> yok (komutlara cevap verebilmek için); <code>Wire.setTimeOut(20)</code> kilitlenen sensörün döngüyü durdurmasını engelliyor; ESP-NOW kurulamazsa sessizce takılmak yerine 3 sn sonra yeniden başlıyor.</li>
+  </ul>
+
+  <h3>Sensörler ve I2C</h3>
+  <p>Üç sensör de aynı iki kabloya (SDA, SCL) bağlanıyor; her birinin I2C adresi farklı. Uydu açılışta hattı tarayıp
+  bulduğu adresleri yazıyor (<code># I2C taraması: 0x0D 0x68 0x77</code>): kablolama hatasını bulmanın en hızlı yolu.</p>
+  <div class="grid2">
+    <div>
+      <table>
+        <tr><th>Modül</th><th>Adres</th><th>Nasıl sürülüyor</th></tr>
+        <tr><td>BMP388</td><td>0x77 / 0x76</td><td>Adafruit kütüphanesi (kalibrasyon formülü uzun). 8× basınç oversampling, IIR filtre</td></tr>
+        <tr><td>MPU-6050</td><td>0x68 / 0x69</td><td>Kütüphanesiz, doğrudan register. ±500 °/s, ±4 g, ~44 Hz filtre. Klon çip uyarısı</td></tr>
+        <tr><td>GY-271</td><td>0x0D / 0x1E / 0x2C</td><td>Aynı isimle 3 farklı çip satılıyor (QMC5883L, HMC5883L, QMC5883P); kod hangisi takılıysa onu buluyor</td></tr>
+      </table>
+    </div>
+    <div>
+      <table>
+        <tr><th>Modül pini</th><th>ESP32</th></tr>
+        <tr><td>VCC</td><td><b>3V3</b> (5V değil)</td></tr>
+        <tr><td>GND</td><td>GND</td></tr>
+        <tr><td>SDA</td><td>GPIO 21</td></tr>
+        <tr><td>SCL</td><td>GPIO 22</td></tr>
+      </table>
+      <div class="warn" style="margin-top:0">Modüllerdeki pull-up dirençleri besleme gerilimine bağlı; 5V ile beslenirse SDA/SCL'ye 5V gelir, ESP32 pinleri 3,3V'luk.</div>
+    </div>
+  </div>
+  <div class="note"><b>Register mantığı (MPU-6050 örneği):</b> <code>0x6B</code>'ye 1 yaz → uyan; <code>0x1B</code>'ye 0x08 → ±500 °/s;
+  <code>0x3B</code>'den 14 byte oku → ivme, sıcaklık, jiroskop. Ham sayı datasheet'teki ölçeğe bölünür: ±500 °/s aralığında 65,5 ham birim = 1 °/s.</div>
+  <div class="warn"><b>Anten:</b> WROOM-32U'da kart üstü anten yok, U.FL soketi var. Anten takılmadan menzil birkaç santimetreye düşer.</div>
+</div>
+
+<!-- ============================ YER ISTASYONU ============================ -->
+<div class="page">
+  <h2><span class="no">06</span>Yer istasyonu köprüsü</h2>
+  <p>Yer istasyonu ESP32'si antenin arkasında durur ve USB ile bilgisayara bağlanır. Grafik veya dosya işi yapmaz; görevi
+  güvenilir bir <b>köprü</b> olmaktır.</p>
+
+  <h3>Gelen paket için üç filtre (X4)</h3>
+  <div class="flow tight">
+    <div class="node"><h4>1 · MAC</h4>Gönderen bizim uydu / konteyner listesinde mi?</div>
+    <div class="arrow"><span class="line">→</span></div>
+    <div class="node"><h4>2 · Boyut</h4>Tam olarak <code>sizeof(TelemetryPacket)</code> mı?</div>
+    <div class="arrow"><span class="line">→</span></div>
+    <div class="node"><h4>3 · Başlık</h4>Sihirli sayı, sürüm, tür ve takım no doğru mu?</div>
+    <div class="arrow"><span class="line">→</span></div>
+    <div class="node g"><h4>Kabul</h4>RSSI ile birlikte kuyruğa. Reddedilenler sayılıyor.</div>
+  </div>
+
+  <h3>Komut güvenilirliği: iki seviyeli onay</h3>
+  <p>Telemetri paketi kaybolursa 250 ms sonra yenisi gelir; ama hakem "CAL" dediğinde komut kaybolursa puan gider. Bu yüzden komutlar için ek mekanizma var:</p>
+  <table>
+    <tr><th style="width:22%">Durum</th><th>Anlamı</th></tr>
+    <tr><td><span class="tag t-grey">SENT</span></td><td>Bilgisayardan geldi, radyoya verildi</td></tr>
+    <tr><td><span class="tag t-orange">DELIVERED</span></td><td>Uydunun <b>radyosu</b> aldı (ESP-NOW'un kendi donanım onayı). Gelmezse aynı komut 4 kereye kadar tekrar yollanır</td></tr>
+    <tr><td><span class="tag t-green">EXECUTED</span></td><td>Uydu komutu <b>işledi</b>: telemetrideki <code>last_cmd_seq</code> bu komutun numarası oldu</td></tr>
+    <tr><td><span class="tag" style="background:#c0392b">FAILED</span></td><td><code>NO_RADIO_ACK</code> (4 denemede ulaşmadı) veya <code>NOT_EXECUTED</code> (ulaştı ama 2 sn'de işlendiği görülmedi)</td></tr>
+  </table>
+  <div class="note"><b>Aynı komut neden iki kez işlenmiyor?</b> Uydu komutu alıp onay yollar ama onay yolda kaybolabilir; istasyon
+  "ulaşmadı" sanıp tekrar yollar. Tekrarda sıra numarası (<code>seq</code>) aynı kaldığı için uydu "bunu zaten yaptım" deyip atlar.
+  İstasyon açılışta <code>seq</code>'i rastgele başlatır; resetlenirse yeni komut uydunun hatırladığı eski numarayla karışmaz.</div>
+
+  <h3>Paket kaybı ve bağlantı kalitesi</h3>
+  <p>Uydu her pakette <code>packet_count</code>'u bir artırıyor. 10, 11, 14 geldiyse 12 ve 13 kaybolmuştur. Sayaç geri giderse uydu
+  resetlenmiş demektir ve uyarı basılır. 2 saniyede bir alınan / kayıp / kayıp yüzdesi / son RSSI / son paketten beri geçen süre /
+  yabancı paket sayısı bilgisayara gönderiliyor. Bunlar yol haritasındaki <b>menzil test merdiveni</b> için gereken veriler.</p>
+
+  <h3>Bilgisayarla konuşma</h3>
+  <p>Satırlar bloklamadan, karakter karakter okunuyor (eski koddaki <code>readStringUntil</code> 1 saniyeye kadar bekleyebiliyordu).
+  Satırların biçimi ayrı bir dosyada (<code>output_*.cpp</code>), bu sayede aynı çekirdek iki farklı arayüzle çalışabiliyor (Bölüm 09).</p>
+</div>
+
+<!-- ============================ ESKI KOD ============================ -->
+<div class="page">
+  <h2><span class="no">07</span>Eski koddan (CamSat1) neler düzeltildi</h2>
+  <p>Eski kodda iyi fikirler vardı ve korundu: callback'te veriyi kuyruğa atmak, <code>packed</code> struct ve reset sonrası durumu koruma
+  fikri (<code>RTC_NOINIT</code> + <code>Preferences</code>; yarışmada zorunlu, uçuş yazılımına bu yeni yapıyla eklenecek). Düzeltilenler:</p>
+  <table>
+    <tr><th style="width:33%">Eski kod</th><th style="width:33%">Sorun</th><th>Yeni kod</th></tr>
+    <tr><td>Yer istasyonu her MAC'ten paket kabul ediyordu</td><td>X4 ihlali; başka takımın paketi karışabilir</td><td>MAC + boyut + başlık filtresi</td></tr>
+    <tr><td>Uydu her MAC'ten komut kabul ediyordu</td><td>Başkası uydumuza komut gönderebilir (X5)</td><td>Sadece istasyon MAC'i ve takım no</td></tr>
+    <tr><td>Komut metninin sonunda <code>\0</code> garanti değildi</td><td><code>strcmp</code> bellekte taşabilir</td><td>Son byte her zaman <code>\0</code></td></tr>
+    <tr><td>Komut işleme ve flash'a yazma callback içinde</td><td>Wi-Fi görevini meşgul eder</td><td>Kuyruk + <code>loop()</code></td></tr>
+    <tr><td><code>readStringUntil</code></td><td>1 sn'ye kadar bloklar, o sırada telemetri işlenmez</td><td>Bloklamayan satır okuma</td></tr>
+    <tr><td>Tekrar deneme ve tekrar koruması yok</td><td>Komut kaybolur ya da iki kez işlenir</td><td><code>seq</code> + retry + DELIVERED / EXECUTED</td></tr>
+    <tr><td>Paket kaybı ölçülmüyordu</td><td>Menzil testinde veri yok</td><td>Kayıp, RSSI, yabancı paket istatistiği</td></tr>
+    <tr><td>Sensör verisi sabit sayılardı</td><td>Gerçek ölçüm yok</td><td>BMP388, MPU-6050, GY-271</td></tr>
+    <tr><td>İki program tek dosyada <code>#ifdef</code> ile</td><td>Okuması zor</td><td>Ayrı klasörler, ortak kod <code>common/</code></td></tr>
+    <tr><td><code>while(true);</code> ile takılma</td><td>Kart sessizce ölür</td><td>Hata mesajı + 3 sn sonra yeniden başlatma</td></tr>
+  </table>
+  <div class="note">Derleme sırasında C++20'nin iki uyarısı da temizlendi: <code>volatile</code> değişkende <code>++</code> kullanımı ve
+  <code>packed</code> struct elemanına pointer almak (hizasız bellek erişimi riski). Şu an tüm ortamlar <b>uyarısız</b> derleniyor.</div>
+</div>
+
+<!-- ============================ PYTHON GCS ============================ -->
+<div class="page">
+  <h2><span class="no">08</span>Python yer istasyonu (GCS)</h2>
+  <p>PySide6 + pyqtgraph + pyserial ile yazıldı. Yer istasyonu ESP32'sinin satırlarını okuyor; ekran, CSV ve butonlar bilgisayarda.</p>
+  <div class="grid2">
+    <div class="card"><h4>link.py</h4><b>SerialLink:</b> COM portunu arka plan thread'inde okur, satırları kuyruğa koyar.<br>
+    <b>DemoLink:</b> donanım olmadan aynı satırları üreten sahte uydu (10 s rampa, 670 m tepe, 4 m/s iniş, %2 kayıp, komutlara cevap).</div>
+    <div class="card"><h4>telemetry.py</h4>Satırları ayrıştırır, kılavuzdaki <b>resmi CSV sütunlarını</b> üretir. Her şeyi anında
+    <code>kayitlar/&lt;tarih&gt;/</code> klasörüne yazar; ham seri kayıt da tutar (kara kutu).</div>
+    <div class="card"><h4>main.py</h4>Pencere: cihaz durum kutuları, 6 grafik (PQ) + 3 grafik (konteyner), komut butonları,
+    komut geçmişi, simülasyon dosyası oynatma, "CSV'leri USB'ye kaydet".</div>
+  </div>
+  <img class="shot" src="img/gcs_demo.png">
+  <div class="cap">Demo modunda test: CAL, SIM ENABLE, SIM ACTIVATE, üç SIMP ve SIM DISABLE komutlarının hepsi "İŞLENDİ" oldu; grafikler sahte uçuşu çiziyor.</div>
+  <ul>
+    <li><b>Durum kutusu:</b> 1,5 sn paket gelmezse "KOPUK"; RSSI yeşil / turuncu / kırmızı; kayıp %5'i geçerse kırmızı; sensör sağlığı.</li>
+    <li><b>CSV:</b> henüz ölçülmeyen alanlar (GNSS, pil, güneş paneli…) boş ama sütun başlıkları dosyada; puan kâğıdı doğru başlıkları ayrıca puanlıyor.</li>
+    <li><b>Çalıştırma:</b> <code>python main.py --demo</code> (donanımsız) veya <code>python main.py</code> → port seç → Bağlan.</li>
+  </ul>
+</div>
+
+<!-- ============================ APIGTECH ============================ -->
+<div class="page">
+  <h2><span class="no">09</span>ApigTech arayüzüyle çalışma</h2>
+  <p>Takımın <code>uydu_aras</code> arayüzü TEKNOFEST/TÜRKSAT formatında: uydudan <b>17 alanlı</b> satır bekliyor, komutları
+  <code>CMD,PING</code> biçiminde yollayıp <code>ACK,PING,…</code> cevabı bekliyor. Arayüzün kodu hiç değiştirilmedi; bunun yerine
+  yer istasyonu firmware'ine ikinci bir <b>çıkış biçimi</b> eklendi (yazılımda "adapter" deseni):</p>
+  <div class="flow">
+    <div class="node b"><h4>Ortak çekirdek</h4><code>ground/main.cpp</code><br>ESP-NOW, filtre, komut onayı, kayıp ölçümü</div>
+    <div class="arrow"><span class="line">→</span>olaylar<br>(output.h)</div>
+    <div class="node g"><h4>output_native.cpp</h4><code>TLM,…</code> / <code>LNK,…</code> / <code>ACK,&lt;seq&gt;,…</code><br>→ bizim GCS</div>
+    <div class="arrow"><span class="line">veya</span></div>
+    <div class="node o"><h4>output_apig.cpp</h4>17 alan / <code>#GS,…</code> / <code>ACK,&lt;FİİL&gt;,…</code><br>→ ApigTech arayüzü</div>
+  </div>
+  <div class="grid2">
+    <div>
+      <table>
+        <tr><th>17 alanlı satırda</th><th>Nereden geliyor</th></tr>
+        <tr><td>Basınç, yükseklik, sıcaklık</td><td>BMP388</td></tr>
+        <tr><td>İniş hızı</td><td>irtifa değişiminden, yumuşatılmış (+ = alçalma)</td></tr>
+        <tr><td>Pitch, roll</td><td>ivmeölçerden (kart sabitken doğru)</td></tr>
+        <tr><td>Yaw</td><td>manyetometreden (kalibrasyonsuz)</td></tr>
+        <tr><td>Gönderme saati</td><td>SAATİ KUR ile yer istasyonunda tutulan saat</td></tr>
+        <tr><td>Hata kodu</td><td><code>----</code> (ARAS alarmı üretilmiyor)</td></tr>
+        <tr><td>Pil, GPS</td><td>0 (donanımda yok)</td></tr>
+      </table>
+    </div>
+    <div>
+      <table>
+        <tr><th>Arayüz gönderir</th><th>Cevap</th></tr>
+        <tr><td><code>CMD,PING</code></td><td><code>ACK,PING,&lt;sn&gt;</code></td></tr>
+        <tr><td><code>CMD,STATUS</code></td><td><code>ACK,STATUS,…</code></td></tr>
+        <tr><td><code>CMD,SEP,ARM</code></td><td><code>ACK,SEP,ARMED</code></td></tr>
+        <tr><td>diğerleri</td><td><code>ACK,&lt;FİİL&gt;,OK</code></td></tr>
+        <tr><td><code>CMD,TIME,…</code></td><td><code>ACK,TIME,SET</code> (yerel)</td></tr>
+        <tr><td>ulaşmazsa</td><td><code>NAK,&lt;FİİL&gt;,NO_RADIO_ACK</code></td></tr>
+      </table>
+    </div>
+  </div>
+  <img class="shot" src="img/apig_test.png">
+  <div class="cap">ApigTech arayüzüne bizim firmware'in biçiminde 365 sahte paket verildi: telemetri akışı, grafikler, Simülasyon sekmesindeki 3B uydu ve PING/STATUS cevapları doğru çalıştı.</div>
+</div>
+
+<!-- ============================ TEST ============================ -->
+<div class="page">
+  <h2><span class="no">10</span>Nasıl test edildi, ne doğrulanmadı</h2>
+  <h3>Doğrulananlar</h3>
+  <div class="ok">
+  <ul style="margin:0">
+    <li>Dört PlatformIO ortamı (satellite, ground_station, ground_station_apig, mac_finder) <b>hatasız ve uyarısız</b> derleniyor (ESP32 Arduino core 4.0 / ESP-IDF 5.5).</li>
+    <li>Python GCS demo modunda baştan sona çalıştırıldı: komutlar SENT → DELIVERED → EXECUTED oldu, simülasyon modunda CSV'deki mod <code>S</code>'ye geçti, iki CSV dosyası resmi başlıklarla üretildi.</li>
+    <li>Pencere kapanırken zamanlayıcıların silinmiş grafiklere yazması ve <code>clear()</code> adının pyqtgraph'ın kendi metodunu ezmesi hataları bulundu ve düzeltildi.</li>
+    <li>ApigTech uyumu, arayüzün <b>kendi ayrıştırıcılarıyla</b> denendi: 17 alanlı satırlar doğru okundu; PING, STATUS, SEP ARM/EXEC, APAM, TIME, MOTOR komutlarının hepsi doğru fiille eşleşti.</li>
+    <li>ApigTech arayüzü test modunda 365 paketle beslendi ve normal Windows penceresinde sorunsuz açıldı. Depoda hiçbir dosya değiştirilmedi; sadece eksik PyQt6 paketleri kuruldu.</li>
+  </ul>
+  </div>
+  <h3>Henüz doğrulanmayanlar</h3>
+  <div class="warn">
+  <ul style="margin:0">
+    <li><b>Gerçek kartlarla hiç denenmedi.</b> İlk çalıştırma: önce sensörsüz ESP-NOW, sonra sensörler tek tek (REHBER.md bölüm 10).</li>
+    <li><code>config.h</code>'deki MAC adresleri eski koddan alındı; <code>mac_finder</code> ile kontrol edilmeli.</li>
+    <li>GY-271'in QMC5883P çipli sürümü için yazılan kısım datasheet'e dayanıyor, test edilmedi.</li>
+    <li>Yarışmanın vereceği basınç profili dosyasının biçimi belli değil; okuyucu esnek yazıldı (her satırın son sayısı), dosya gelince kontrol edilmeli.</li>
+    <li>Menzil: masada, 300 m, 1 km testleri yol haritasındaki takvime göre yapılacak.</li>
+  </ul>
+  </div>
+
+  <h3>İlk donanım testi için önerilen sıra</h3>
+  <table>
+    <tr><th style="width:6%">#</th><th>Adım</th><th style="width:38%">Beklenen</th></tr>
+    <tr><td>1</td><td>Her karta <code>mac_finder</code> yükle, adresleri <code>config.h</code>'ye yaz</td><td>MAC satırları</td></tr>
+    <tr><td>2</td><td>Sensörsüz uydu + yer istasyonu</td><td>Telemetri geliyor, <code>SENSOR_OK</code> = 0</td></tr>
+    <tr><td>3</td><td><code>CAL</code> gönder</td><td>SENT → DELIVERED → EXECUTED, komut sayısı 1</td></tr>
+    <tr><td>4</td><td>Uyduyu kapat, <code>CAL</code> gönder; sonra aç</td><td><code>NO_RADIO_ACK</code>; sonra "sayaç geri gitti" uyarısı</td></tr>
+    <tr><td>5</td><td>Sensörleri tek tek ekle</td><td>I2C taramasında adresler, <code>SENSOR_OK</code> = 7</td></tr>
+    <tr><td>6</td><td>Kart masada; sonra 1 m kaldır</td><td>Bir eksende ivme ≈ 9,8 m/s²; irtifa ≈ +1 m</td></tr>
+    <tr><td>7</td><td><code>SIM ENABLE</code>, <code>SIM ACTIVATE</code>, <code>SIMP 100000</code></td><td>Mod <code>S</code>, basınç 100000</td></tr>
+  </table>
+</div>
+
+<!-- ============================ KULLANIM + SONRAKI ============================ -->
+<div class="page">
+  <h2><span class="no">11</span>Kullanım adımları</h2>
+  <h3>A · Bizim GCS ile</h3>
+<pre>cd CanSat-EspNow
+pio run -e satellite      -t upload --upload-port COM6
+pio run -e ground_station -t upload --upload-port COM5
+cd gcs
+python main.py            # port seç -> Bağlan     (donanımsız: python main.py --demo)</pre>
+  <h3>B · ApigTech arayüzü ile</h3>
+<pre>cd CanSat-EspNow
+pio run -e satellite           -t upload --upload-port COM6
+pio run -e ground_station_apig -t upload --upload-port COM5
+cd ../ApigTech-Uydu-Yazilim/uydu_aras_duzeltilmis/uydu_aras
+python ground_station.py   # Ayarlar: port, baud 115200, takım no = TEAM_ID -> Bağlan -> SAATİ KUR -> PING</pre>
+  <div class="warn">PlatformIO'nun seri monitörü açıksa arayüz bağlanamaz: bir seri port aynı anda tek programa açılır.</div>
+
+  <h2 style="margin-top:8mm"><span class="no">12</span>Bilinen sınırlar ve sonraki adımlar</h2>
+  <table>
+    <tr><th style="width:38%">Konu</th><th>Durum / plan</th></tr>
+    <tr><td>Uçuş durum makinesi</td><td>Yok; durum hep 0 (LAUNCH_PAD / UÇUŞA HAZIR). ARM, ASCENT, APOGEE, PQ_RELEASE eklenecek</td></tr>
+    <tr><td>Mekanizmalar (ayrılma, bum, panel)</td><td>Yok; SEP/APAM/MEC komutları şimdilik sadece haberleşme testi</td></tr>
+    <tr><td>Reset dayanımı</td><td>Paket sayacı, komut sayacı, kalibrasyon ve durum <code>RTC_NOINIT</code> + FRAM'de saklanacak</td></tr>
+    <tr><td>Konteyner (3. kart)</td><td><code>CONTAINER_MAC</code> girilip uydu kodu <code>DEVICE_ROLE 'C'</code> ile derlenecek; konteynerin kendi paketi (BATT_V, BATT_I, STATE) ayrı struct olacak</td></tr>
+    <tr><td>Aynı anda iki cihaza SIMP</td><td>Firmware tek bekleyen komut tutuyor; cihaz başına ayrı kuyruk gerekecek</td></tr>
+    <tr><td>ESP32-S3'e geçiş</td><td><code>board = esp32-s3-devkitc-1</code>, I2C 8/9 ve ikinci hat <code>Wire1</code> 17/18. ESP-NOW kodu aynen çalışır</td></tr>
+    <tr><td>Menzil / Long Range modu</td><td>Test merdiveni: masa → 300 m → 1–1,5 km. LR modu için komiteye yazılı sorulmalı (FRR'de standart radyo ile test)</td></tr>
+    <tr><td>GNSS, pil, güneş paneli</td><td>Paketlere ve CSV'ye eklenecek: <code>protocol.h</code> → firmware çıkışı → <code>telemetry.py</code></td></tr>
+    <tr><td>Mark Walker çantası</td><td>Klavye/fare yasak; butonlar Teensy kokpit panelinden USB satırı olarak gelecek</td></tr>
+    <tr><td>Manyetometre kalibrasyonu</td><td>Bum açık konumda sert demir ofsetleri ölçülüp <code>config.h</code>'ye yazılacak</td></tr>
+  </table>
+  <div class="note">Her konunun ayrıntılı anlatımı, kavramlar (MAC, kanal, peer, ACK, callback, kuyruk, RSSI, I2C, register) ve
+  kodda geçen C++ notları <b>REHBER.md</b> dosyasında.</div>
+</div>
+
+</body>
+</html>
